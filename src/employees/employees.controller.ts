@@ -12,6 +12,7 @@ import {
 import { EmployeesService } from './employees.service';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { AdminGuard } from '../common/guards/admin.guard';
+import { UpdateEmployeeDto } from './dto/update-employee.dto';
 
 @Controller('employees')
 export class EmployeesController {
@@ -26,7 +27,7 @@ export class EmployeesController {
     @Put(':id')
     updateEmployee(
         @Param('id') id: string,
-        @Body() dto: CreateEmployeeDto,
+        @Body() dto: UpdateEmployeeDto,
     ) {
         return this.employeesService.updateEmployee(id, dto);
     }

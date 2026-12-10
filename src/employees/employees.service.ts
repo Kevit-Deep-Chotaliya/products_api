@@ -18,7 +18,7 @@ export class EmployeesService {
 
         @InjectModel(Department.name)
         private departmentModel: Model<Department>,
-    ) {}
+    ) { }
 
     async createEmployee(dto: CreateEmployeeDto) {
         const { departmentId, ...employeeData } = dto;
@@ -80,4 +80,6 @@ export class EmployeesService {
             message: 'Employee deleted successfully',
         };
     }
+
 }
+

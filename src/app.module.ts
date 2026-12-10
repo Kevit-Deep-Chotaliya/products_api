@@ -5,9 +5,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { LoggerMiddleware } from './common/middleware/logger.middleware';
 import { ProductsModule } from './products/products.module';
 import { EmployeesModule } from './employees/employees.module';
-import { EmployeeService } from './employee/employee.service';
 import { DepartmentsModule } from './departments/departments.module';
-import { EmployeesModule } from './employees/employees.module';
+import { EmployeesService } from './employees/employees.service';
 
 @Module({
     imports: [
@@ -27,7 +26,7 @@ import { EmployeesModule } from './employees/employees.module';
         EmployeesModule,
         DepartmentsModule,
     ],
-    providers: [EmployeeService],
+    providers: [EmployeesService],
 })
 export class AppModule implements NestModule {
     configure(consumer: MiddlewareConsumer) {
