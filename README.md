@@ -1,132 +1,115 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Products API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A REST API built with NestJS, TypeScript, and MongoDB. It provides product, employee, and department endpoints.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Requirements
 
-## Description
+- Node.js 20.19+ (or 22.12+)
+- npm
+- A running MongoDB database
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Set up and run
 
-## Project setup
+1. Open a terminal in the `products_api` folder.
+2. Install dependencies:
 
-```bash
-$ npm install
-```
+   ```bash
+   npm install
+   ```
 
-## Compile and run the project
+3. Create a file named `.env` in the project root and set your MongoDB connection string. `PORT` is optional and defaults to `3000`:
 
-```bash
-# development
-$ npm run start
+   ```env
+   DATABASE_URL=mongodb://127.0.0.1:27017/products_api
+   PORT=3000
+   ```
 
-# watch mode
-$ npm run start:dev
+   Make sure MongoDB is running and the connection string is valid.
 
-# production mode
-$ npm run start:prod
-```
+4. Start the API in development mode:
 
-## Run tests
+   ```bash
+   npm run start:dev
+   ```
+
+   The server listens at `http://localhost:3000` by default (or the port set in `.env`).
+
+To build and run the production version:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm run build
+npm run start:prod
 ```
 
-## Deployment
+## API endpoints
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+All endpoints use the server address, for example `http://localhost:3000`.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+| Method | Path | Description | Access |
+| --- | --- | --- | --- |
+| GET | `/products` | Returns the sample product list (currently held in code). | Public |
+| POST | `/departments` | Creates a department. Send JSON such as `{"name":"Sales"}`. | Public |
+| GET | `/departments/:id` | Gets a department and its employees by MongoDB ID. | Public |
+| POST | `/employees` | Creates an employee. | Public |
+| PUT | `/employees/:id` | Updates an employee by MongoDB ID. | Admin header required |
+| DELETE | `/employees/:id` | Deletes an employee by MongoDB ID. | Admin header required |
+| GET | `/employees/admin` | Returns a simple admin message. | Admin header required |
+
+For admin-only routes, include this request header:
+
+```text
+x-user-role: admin
+```
+
+Employee creation expects `name`, `email`, and `age` (18 or older). `departmentId` is optional. The API validates request bodies and wraps successful responses in `{ "success": true, "data": ... }`.
+
+## Project files
+
+```text
+src/
+  main.ts                         Starts the app and registers validation,
+                                  exception handling, and response formatting
+  app.module.ts                   Root module, environment config, MongoDB,
+                                  feature modules, and request logger
+  app.controller.ts               Example root controller (not registered in AppModule)
+  app.service.ts                  Example root service
+  products/                       Product endpoint and sample product data
+    products.controller.ts        Handles GET /products
+    products.service.ts            Returns the sample product list
+    products.module.ts             Registers the product controller and service
+  employees/                      Employee endpoints and MongoDB model
+    employees.controller.ts        Handles employee routes
+    employees.service.ts            Creates, updates, and deletes employees
+    employees.module.ts             Registers employee-related providers and models
+    dto/                            Validates employee create and update data
+    schemas/                        Defines the Employee MongoDB schema
+  departments/                     Department endpoints and MongoDB model
+    departments.controller.ts       Handles department routes
+    departments.service.ts           Creates and retrieves departments
+    departments.module.ts            Registers department-related providers and models
+    schemas/                         Defines the Department MongoDB schema
+  common/                           Shared request and response components
+    filters/http-exception.filter.ts Formats API errors
+    guards/admin.guard.ts            Restricts routes to x-user-role: admin
+    interceptors/response.interceptor.ts Wraps successful responses
+    middleware/logger.middleware.ts Logs each incoming request
+test/
+  app.e2e-spec.ts                  End-to-end test
+  jest-e2e.json                    End-to-end Jest configuration
+jest.config.ts                     Unit-test Jest configuration
+nest-cli.json                      NestJS CLI configuration
+package.json                       Dependencies and common commands
+tsconfig.json                      TypeScript configuration
+tsconfig.build.json                TypeScript build configuration
+```
+
+## Tests and checks
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm test             # Unit tests
+npm run test:e2e     # End-to-end tests
+npm run test:cov     # Tests with coverage
+npm run lint         # Lint source and test files
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
-```
-
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand:
-
-```bash
-$ npm install @nestjs/observe
-```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+The application connects to MongoDB during startup, so a valid `DATABASE_URL` is needed when running the API and end-to-end tests.
